@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Call of Dharma: Black Ops Hindu Edition</title>
+<style>
+    body {
+        font-family: 'Courier New', monospace;
+        background: radial-gradient(circle, #111, #000);
+        color: #f0f0f0;
+        text-align: center;
+        padding: 20px;
+        overflow-x: hidden;
+    }
+
+    h1 {
+        color: #ffcc00;
+        text-shadow: 0 0 20px #ff9900;
+    }
+
+    #game-container {
+        background: rgba(30, 30, 30, 0.85);
+        border: 2px solid #ffcc00;
+        border-radius: 10px;
+        padding: 25px;
+        width: 80%;
+        max-width: 600px;
+        margin: 0 auto;
+        box-shadow: 0 0 30px #ffcc00;
+    }
+
+    button {
+        background-color: #ff9900;
+        border: none;
+        padding: 10px 20px;
+        margin: 10px;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        color: #000;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background-color: #ffcc00;
+        transform: scale(1.1);
+    }
+
+    #score, #level {
+        font-size: 18px;
+        margin-top: 10px;
+    }
+
+    .fade {
+        animation: fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0;}
+        to {opacity: 1;}
+    }
+
+    /* Animasjoner for effekter */
+    .flash {
+        animation: flashAnim 0.5s;
+    }
+
+    @keyframes flashAnim {
+        0% { background-color: #ff0000; }
+        100% { background-color: transparent; }
+    }
+
+    .glow {
+        animation: glowAnim 0.7s;
+    }
+
+    @keyframes glowAnim {
+        0% { box-shadow: 0 0 30px #00ffcc; }
+        100% { box-shadow: none; }
+    }
+</style>
+</head>
+<body>
+
+<h1>🕉️ Call of Dharma: Black Ops Hindu Edition</h1>
+<div id="game-container">
+    <h2 id="question">Trykk "Start Mission" for å begynne!</h2>
+    <div id="answers"></div>
+    <button id="next-btn" onclick="nextQuestion()">Start Mission</button>
+    <p id="score">Poeng: 0</p>
+    <p id="level">Nivå: 1</p>
+</div>
+
+<!-- Bakgrunnsmusikk -->
+<audio id="bgm" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_42b6c3f179.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const levels = [
+    // Nivå 1 – Grunnleggende
+    [
+        {
+            question: "Hva er hovedmålet i hinduismen?",
+            answers: [
+                { text: "Å oppnå moksha (frigjørelse)", correct: true },
+                { text: "Å bli rik", correct: false },
+                { text: "Å dra på pilegrimsreise", correct: false },
+                { text: "Å få mange barn", correct: false }
+            ]
+        },
+        {
+            question: "Hva heter den hellige elven?",
+            answers: [
+                { text: "Nilen", correct: false },
+                { text: "Ganges", correct: true },
+                { text: "Eufrat", correct: false },
+                { text: "Amazonas", correct: false }
+            ]
+        }
+    ],
+
+    // Nivå 2 – Viderekommen
+    [
+        {
+            question: "Hvem er ødeleggelsens og forvandlingens gud?",
+            answers: [
+                { text: "Vishnu", correct: false },
+                { text: "Shiva", correct: true },
+                { text: "Brahma", correct: false },
+                { text: "Kali", correct: false }
+            ]
+        },
+        {
+            question: "Hva kalles hinduismens hellige skrifter?",
+            answers: [
+                { text: "Torah", correct: false },
+                { text: "Vedaene", correct: true },
+                { text: "Koranen", correct: false },
+                { text: "Tripitaka", correct: false }
+            ]
+        }
+    ],
+
+    // Nivå 3 – Ekspert
+    [
+        {
+            question: "Hva symboliserer Om (ॐ)?",
+            answers: [
+                { text: "Begynnelsen av universet", correct: true },
+                { text: "Krigerens rop", correct: false },
+                { text: "Et våpen", correct: false },
+                { text: "En gudinne", correct: false }
+            ]
+        },
+        {
+            question: "Hvilken av disse gudene er en avatar av Vishnu?",
+            answers: [
+                { text: "Krishna", correct: true },
+                { text: "Shiva", correct: false },
+                { text: "Ganesha", correct: false },
+                { text: "Indra", correct: false }
+            ]
+        }
+    ]
+];
+
+let currentLevel = 0;
+let currentQuestionIndex = 0;
+let score = 0;
+
+function startMusic() {
+    const bgm = document.getElementById("bgm");
+    bgm.volume = 0.3;
+    bgm.play().catch(() => {
+        // Lyd må starte etter brukerinteraksjon
+    });
+}
+
+function nextQuestion() {
+    startMusic();
+
+    const container = document.getElementById("answers");
+    const questionEl = document.getElementById("question");
+    const btn = document.getElementById("next-btn");
+    const levelEl = document.getElementById("level");
+
+    const currentSet = levels[currentLevel];
+    
+    if (currentQuestionIndex >= currentSet.length) {
+        // Nivå ferdig
+        currentLevel++;
+        currentQuestionIndex = 0;
+
+        if (currentLevel >= levels.length) {
+            questionEl.textContent = `🎉 Du mestret alt! Totalscore: ${score}`;
+            container.innerHTML = "";
+            btn.textContent = "Restart";
+            currentLevel = 0;
+            score = 0;
+            document.getElementById("score").textContent = "Poeng: 0";
+            levelEl.textContent = "Nivå: 1";
+            return;
+        }
+
+        questionEl.textContent = `🔥 Nivå ${currentLevel+1} låst opp! Trykk for å fortsette.`;
+        container.innerHTML = "";
+        btn.textContent = "Start Nivå " + (currentLevel + 1);
+        levelEl.textContent = "Nivå: " + (currentLevel + 1);
+        return;
+    }
+
+    let current = currentSet[currentQuestionIndex];
+    questionEl.textContent = "🎯 " + current.question;
+    container.innerHTML = "";
+
+    current.answers.forEach(answer => {
+        const button = document.createElement("button");
+        button.textContent = answer.text;
+        button.onclick = () => selectAnswer(answer.correct, button);
+        container.appendChild(button);
+    });
+
+    btn.textContent = "Neste spørsmål";
+    currentQuestionIndex++;
+}
+
+function selectAnswer(correct, button) {
+    const scoreEl = document.getElementById("score");
+    const container = document.getElementById("game-container");
+
+    if (correct) {
+        score += 10;
+        container.classList.add("glow");
+        setTimeout(() => container.classList.remove("glow"), 700);
+        alert("✅ Riktig! Du øker din spirituelle energi!");
+    } else {
+        score -= 5;
+        container.classList.add("flash");
+        setTimeout(() => container.classList.remove("flash"), 500);
+        alert("💥 Feil! Karmaen din svekkes...");
+    }
+
+    scoreEl.textContent = "Poeng: " + score;
+}
+</script>
+
+</body>
+</html>
